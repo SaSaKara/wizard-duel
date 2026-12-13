@@ -1,7 +1,7 @@
 import "../rules.js";
 import "../roster.js";
 
-const { makeDuel, applyMove, opposite, upgradeDuel, encoreIndex } = globalThis.WizardRules;
+const { makeDuel, applyMove, opposite, upgradeDuel, encoreIndex, validDeck } = globalThis.WizardRules;
 const { normalizeChoice, chooseLineup, normalizeName } = globalThis.WizardRoster;
 const codePattern = /^[A-Z0-9]{6}$/;
 
@@ -27,6 +27,7 @@ export class Room {
     const mode = url.searchParams.get("mode");
     const choice = normalizeChoice(url.searchParams.get("wizard"));
     const playerName = normalizeName(url.searchParams.get("name"));
+    const deck = url.searchParams.get("deck")?.split(",") ?? null;
     if (!/^[a-f0-9]{48}$/.test(token || "") || !["create", "join"].includes(mode)) {
       return new Response("Invalid session", { status: 400 });
     }
@@ -34,7 +35,10 @@ export class Room {
     return this.ctx.blockConcurrencyWhile(async () => {
       let room = await this.ctx.storage.get("room");
       if (!room && mode === "create") {
-        room = { seats: { player: token, rival: null }, choices: { player: choice }, names: { player: playerName }, duel: null, ready: [], first: "player" };
+        room = {
+          seats: { player: token, rival: null }, choices: { player: choice },
+          names: { player: playerName }, decks: { player: deck }, duel: null, ready: [], first: "player"
+        };
       }
 
       const pair = new WebSocketPair();
@@ -45,10 +49,12 @@ export class Room {
         server.close(1008, reason);
         return new Response(null, { status: 101, webSocket: client });
       };
+      if (deck !== null && !validDeck(deck)) return reject("deck");
       if (!room) return reject("missing");
       upgradeDuel(room.duel);
       room.choices ??= {};
       room.names ??= {};
+      room.decks ??= {};
 
       let seat = Object.keys(room.seats).find(key => room.seats[key] === token);
       if (!seat) {
@@ -57,9 +63,10 @@ export class Room {
         room.seats.rival = token;
         room.choices.rival = choice;
         room.names.rival = playerName;
+        room.decks.rival = deck;
       }
       const fresh = !room.duel && Boolean(room.seats.rival);
-      if (fresh) room.duel = makeDuel();
+      if (fresh) room.duel = makeDuel(room.first, room.decks);
       if (room.duel) room.wizards ??= chooseLineup(room.choices.player, room.choices.rival);
 
       for (const old of this.ctx.getWebSockets(seat)) old.close(4000, "Replaced");
@@ -89,7 +96,7 @@ export class Room {
         if (!room.ready.includes(seat)) room.ready.push(seat);
         if (room.ready.length === 2) {
           room.first = opposite(room.first);
-          room.duel = makeDuel(room.first);
+          room.duel = makeDuel(room.first, room.decks);
           room.wizards = chooseLineup(room.choices?.player, room.choices?.rival);
           room.ready = [];
           event = { type: "opening" };

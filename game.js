@@ -3,6 +3,10 @@
 const get = id => document.getElementById(id);
 const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const preferenceKey = "wizard-duel.preferences";
+const {
+  spells, starterDeck, deckSize, deckCopyLimit, validDeck,
+  handLimit, handSize, makeDuel, canPlay, opposite, applyMove, attackPower
+} = globalThis.WizardRules;
 const settings = loadPreferences();
 const { labels, spells: localizedSpells } = globalThis.WizardCopy;
 
@@ -15,13 +19,17 @@ const spellName = key => spellCopy(key)?.name;
 const reducedMotion = { get matches() { return systemMotion.matches || settings.calm; } };
 
 function loadPreferences() {
-  const initial = { name: "", wizard: "random", language: "en", volume: 70, muted: false, calm: false, remember: false };
+  const initial = {
+    name: "", wizard: "random", deck: null, language: "en",
+    volume: 70, muted: false, calm: false, remember: false
+  };
   try {
     const saved = JSON.parse(localStorage.getItem(preferenceKey));
     if (saved && typeof saved === "object") {
       return {
         name: typeof saved.name === "string" ? saved.name.slice(0, 20) : "",
         wizard: globalThis.WizardRoster.normalizeChoice(saved.wizard),
+        deck: validDeck(saved.deck) ? saved.deck : null,
         language: saved.language === "tr" ? "tr" : initial.language,
         volume: Number.isFinite(saved.volume) ? Math.min(100, Math.max(0, saved.volume)) : initial.volume,
         muted: saved.muted === true,
@@ -131,7 +139,6 @@ function setupPreferences() {
   syncPreferences();
 }
 
-const { spells, handLimit, handSize, makeDuel, canPlay, opposite, applyMove, attackPower } = globalThis.WizardRules;
 const { wizards, valid: isWizard, chooseLineup, normalizeName } = globalThis.WizardRoster;
 let duel = makeDuel();
 let names = { player: normalizeName(settings.name), rival: null };
@@ -187,6 +194,75 @@ function buildWizardPicker() {
   }
 }
 
+function setupDeckBuilder() {
+  const dialog = get("deck-builder");
+  const list = get("deck-options");
+  const save = get("deck-save");
+  const template = get("deck-card-template").content;
+  let draft = [];
+  let rows = [];
+
+  function renderDraft() {
+    const copies = new Map();
+    for (const key of draft) copies.set(key, (copies.get(key) || 0) + 1);
+    get("deck-total").textContent = t("deckTotal", { count: draft.length, max: deckSize });
+    save.disabled = !validDeck(draft);
+    for (const { key, add, remove, quantity } of rows) {
+      const count = copies.get(key) || 0;
+      quantity.value = count;
+      add.disabled = count >= deckCopyLimit || draft.length >= deckSize;
+      remove.disabled = count === 0;
+    }
+  }
+
+  function createRow(key, spell) {
+    const copy = spellCopy(key);
+    const node = template.firstElementChild.cloneNode(true);
+    node.dataset.spell = key;
+    node.querySelector(".deck-option-art").src = spell.art;
+    node.querySelector(".deck-option-name").textContent = copy.name;
+    node.querySelector(".deck-option-info").textContent = t(spell.kind) + " · " + t("energyCost", { cost: spell.cost });
+    node.querySelector(".deck-option-description").textContent = copy.description;
+
+    const add = node.querySelector(".deck-add");
+    const remove = node.querySelector(".deck-remove");
+    const quantity = node.querySelector(".deck-copies");
+    add.setAttribute("aria-label", t("deckAdd", { card: copy.name }));
+    remove.setAttribute("aria-label", t("deckRemove", { card: copy.name }));
+    add.addEventListener("click", () => {
+      draft.push(key);
+      renderDraft();
+    });
+    remove.addEventListener("click", () => {
+      draft.splice(draft.lastIndexOf(key), 1);
+      renderDraft();
+    });
+    return { node, key, add, remove, quantity };
+  }
+
+  get("deck-open").addEventListener("click", () => {
+    draft = [...(settings.deck ?? starterDeck)];
+    rows = Object.entries(spells).map(([key, spell]) => createRow(key, spell));
+    list.replaceChildren(...rows.map(row => row.node));
+    get("deck-rules").textContent = t("deckRules", { limit: deckCopyLimit });
+    renderDraft();
+    dialog.showModal();
+    list.scrollTop = 0;
+  });
+  get("deck-starter").addEventListener("click", () => {
+    draft = [...starterDeck];
+    renderDraft();
+    list.scrollTop = 0;
+  });
+  get("deck-cancel").addEventListener("click", () => dialog.close());
+  save.addEventListener("click", () => {
+    if (!validDeck(draft)) return;
+    settings.deck = [...draft];
+    savePreferences();
+    dialog.close();
+  });
+}
+
 function setLineup(next) {
   if (!next || !isWizard(next.player) || !isWizard(next.rival)) return;
   lineup = next;
@@ -220,12 +296,12 @@ async function openDuel(state) {
 function reset() {
   names = { player: normalizeName(get("player-alias").value), rival: null };
   setLineup(chooseLineup(selectedWizard(), "random"));
-  return openDuel(makeDuel());
+  return openDuel(makeDuel("player", { player: settings.deck }));
 }
 
 let connection = null;
 const quantity = pile => typeof pile === "number" ? pile : pile.length;
-const roomErrors = { missing: "roomMissing", full: "roomFull" };
+const roomErrors = { missing: "roomMissing", full: "roomFull", deck: "roomInvalidDeck" };
 let lobbyStatus = null;
 
 function showLobbyStatus(key) {
@@ -238,7 +314,7 @@ function makeRoomCode() {
   return [...crypto.getRandomValues(new Uint8Array(6))].map(value => alphabet[value % alphabet.length]).join("");
 }
 
-function connectRoom(mode, code, token, wizardChoice, playerName) {
+function connectRoom(mode, code, token, wizardChoice, playerName, deck) {
   if (!window.WIZARD_ROOM_URL) {
     showLobbyStatus("roomUnconfigured");
     return;
@@ -252,8 +328,12 @@ function connectRoom(mode, code, token, wizardChoice, playerName) {
   url.searchParams.set("token", token);
   url.searchParams.set("wizard", wizardChoice);
   url.searchParams.set("name", playerName);
+  if (deck) url.searchParams.set("deck", deck.join(","));
   const socket = new WebSocket(url);
-  const session = { socket, code, token, mode, wizardChoice, playerName, connected: false, active: false, pending: false, ready: false, queue: Promise.resolve() };
+  const session = {
+    socket, code, token, mode, wizardChoice, playerName, deck,
+    connected: false, active: false, pending: false, ready: false, queue: Promise.resolve()
+  };
   connection = session;
   get("room-code-text").textContent = code;
   get("room-badge").hidden = true;
@@ -338,7 +418,7 @@ function joinRoom(mode) {
     return;
   }
   const token = [...crypto.getRandomValues(new Uint8Array(24))].map(value => value.toString(16).padStart(2, "0")).join("");
-  connectRoom(mode, code, token, selectedWizard(), normalizeName(get("player-alias").value));
+  connectRoom(mode, code, token, selectedWizard(), normalizeName(get("player-alias").value), settings.deck);
 }
 
 for (const id of ["online", "menu-online"]) {
@@ -351,7 +431,10 @@ get("room-join").addEventListener("submit", event => {
   joinRoom("join");
 });
 get("room-reconnect").addEventListener("click", () => {
-  if (connection) connectRoom(connection.mode, connection.code, connection.token, connection.wizardChoice, connection.playerName);
+  if (connection) {
+    const { mode, code, token, wizardChoice, playerName, deck } = connection;
+    connectRoom(mode, code, token, wizardChoice, playerName, deck);
+  }
 });
 get("room-leave").addEventListener("click", () => {
   const previous = connection;
@@ -414,6 +497,7 @@ function render() {
   get("match-controls").hidden = choosing;
   get("wizard-cancel").hidden = !hasDuel || Boolean(connection);
   get("start-match").disabled = Boolean(connection);
+  get("deck-open").disabled = Boolean(connection);
   get("wizard-menu").hidden = choosing || Boolean(connection);
   get("wizard-menu").disabled = duel.busy || (duel.turn === "rival" && !duel.winner);
   get("restart").hidden = choosing;
@@ -755,5 +839,6 @@ get("rematch").addEventListener("click", () => connection ? sendMove({ type: "re
 
 const arena = mountWizardArena(get("scene"), () => ({ duel, animation, openingAt, outcomeAt, lineup, choosing }), reducedMotion);
 buildWizardPicker();
+setupDeckBuilder();
 setupPreferences();
 render();

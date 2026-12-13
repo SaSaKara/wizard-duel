@@ -21,10 +21,12 @@ globalThis.WizardRules = (() => {
     spell.art = "assets/comic/prank-" + key + ".png";
   }
 
-  const deckList = [
+  const starterDeck = Object.freeze([
     ...Object.keys(spells), "spark", "mirror",
     "exam", "exam", "goose", "goose", "flip", "flip"
-  ];
+  ]);
+  const deckSize = starterDeck.length;
+  const deckCopyLimit = 3;
   const rulesVersion = 2;
   const handLimit = 5;
   const opposite = side => side === "player" ? "rival" : "player";
@@ -39,8 +41,22 @@ globalThis.WizardRules = (() => {
     return shuffled;
   }
 
-  function fresh() {
-    const deck = shuffle(deckList);
+  function validDeck(deck) {
+    if (!Array.isArray(deck) || deck.length !== deckSize) return false;
+    const copies = new Map();
+    let hasAttack = false;
+    for (const key of deck) {
+      if (typeof key !== "string" || !Object.hasOwn(spells, key)) return false;
+      const count = (copies.get(key) || 0) + 1;
+      if (count > deckCopyLimit) return false;
+      copies.set(key, count);
+      hasAttack ||= spells[key].kind === "attack";
+    }
+    return hasAttack;
+  }
+
+  function fresh(cards) {
+    const deck = shuffle(validDeck(cards) ? cards : starterDeck);
     if (!deck.slice(-4).some(key => spells[key].kind === "attack")) {
       const index = deck.findLastIndex(key => spells[key].kind === "attack");
       [deck[index], deck[deck.length - 4]] = [deck[deck.length - 4], deck[index]];
@@ -66,8 +82,11 @@ globalThis.WizardRules = (() => {
     return true;
   }
 
-  function makeDuel(turn = "player") {
-    const duel = { player: fresh(), rival: fresh(), turn, winner: null, version: rulesVersion };
+  function makeDuel(turn = "player", decks) {
+    const duel = {
+      player: fresh(decks?.player), rival: fresh(decks?.rival),
+      turn, winner: null, version: rulesVersion
+    };
     for (const wizard of [duel.player, duel.rival]) {
       for (let i = 0; i < 4; i++) drawCard(wizard);
     }
@@ -262,5 +281,8 @@ globalThis.WizardRules = (() => {
     return { ...event, type: "trick", trapKey, ...details };
   }
 
-  return { spells, handLimit, handSize, makeDuel, upgradeDuel, canPlay, opposite, applyMove, encoreIndex, attackPower };
+  return {
+    spells, starterDeck, deckSize, deckCopyLimit, validDeck,
+    handLimit, handSize, makeDuel, upgradeDuel, canPlay, opposite, applyMove, encoreIndex, attackPower
+  };
 })();

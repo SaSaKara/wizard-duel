@@ -2,6 +2,8 @@
 
 Ana menüyü açmak için `index.html` dosyasını tarayıcıda aç. Oyun İngilizce açılır. Ana menüdeki **Language** alanından **Türkçe**yi seçebilirsin. Oyuncu adını gir, bir büyücü seç veya **Random / Rastgele** seçeneğini kullan. Menüden ses seviyesini ayarlayabilir, hareketi azaltabilir ve tercihlerini bu cihazda saklayabilirsin. Oda maçlarında ad ve büyücü seçimi odaya girerken kaydedilir. İki oyuncu da aynı büyücüyü seçebilir.
 
+Ana menüde **Edit Deck / Deste düzenle** ile 22 kartlık desteni oluşturabilirsin. Her karttan en fazla üç kopya seçebilir ve en az bir Saldırı bulundurursun. **Starter Deck / Başlangıç destesi** hazır listeyi geri getirir. Kaydettiğin deste sonraki tek oyunculu ve oda maçlarında kullanılır.
+
 ## Yerel oda testi
 
 Node.js ve npm ile proje kökünde şu komutu çalıştır.

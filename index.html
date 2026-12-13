@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wizard Duel</title>
 <link rel="icon" type="image/png" href="assets/effects/spark.png">
-<link rel="stylesheet" href="style.css?v=languages-2">
+<link rel="stylesheet" href="style.css?v=decks">
 <script src="online/config.js" defer></script>
-<script src="rules.js?v=languages" defer></script>
+<script src="rules.js?v=decks" defer></script>
 <script src="roster.js?v=languages" defer></script>
 <script src="scene.js" defer></script>
-<script src="i18n.js" defer></script>
-<script src="game.js?v=languages" defer></script>
+<script src="i18n.js?v=decks" defer></script>
+<script src="game.js?v=decks" defer></script>
 </head>
 <body>
 <main id="app" class="show-menu">
@@ -34,10 +34,13 @@
           </select>
         </label>
       </div>
-      <fieldset class="menu-roster">
-        <legend data-i18n="wizard">Wizard</legend>
-        <div id="wizard-options"></div>
-      </fieldset>
+      <div class="menu-roster">
+        <div class="menu-roster-heading">
+          <strong id="wizard-heading" data-i18n="wizard">Wizard</strong>
+          <button id="deck-open" type="button" aria-haspopup="dialog" data-i18n="editDeck">Edit Deck</button>
+        </div>
+        <div id="wizard-options" role="radiogroup" aria-labelledby="wizard-heading"></div>
+      </div>
       <fieldset class="menu-settings">
         <legend data-i18n="settings">Settings</legend>
         <div class="volume-field">
@@ -89,6 +92,34 @@
   <button id="room-leave" type="button" disabled data-i18n="leaveRoom">Leave Room</button>
   <button id="lobby-close" type="button" data-i18n="close">Close</button>
 </dialog>
+<dialog id="deck-builder" aria-labelledby="deck-title" aria-describedby="deck-rules">
+  <div class="deck-heading">
+    <h2 id="deck-title" data-i18n="editDeck">Edit Deck</h2>
+    <output id="deck-total" role="status"></output>
+  </div>
+  <p id="deck-rules"></p>
+  <div id="deck-options"></div>
+  <footer class="deck-actions">
+    <button id="deck-starter" type="button" data-i18n="starterDeck">Starter Deck</button>
+    <button id="deck-cancel" type="button" data-i18n="cancel">Cancel</button>
+    <button id="deck-save" type="button" data-i18n="saveDeck">Save Deck</button>
+  </footer>
+</dialog>
+<template id="deck-card-template">
+  <article class="deck-option">
+    <img class="deck-option-art" width="64" height="48" alt="">
+    <div class="deck-option-copy">
+      <strong class="deck-option-name"></strong>
+      <small class="deck-option-info"></small>
+      <p class="deck-option-description"></p>
+    </div>
+    <div class="deck-quantity">
+      <button class="deck-remove" type="button">−</button>
+      <output class="deck-copies"></output>
+      <button class="deck-add" type="button">+</button>
+    </div>
+  </article>
+</template>
 </main>
 </body>
 </html>
