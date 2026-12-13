@@ -553,7 +553,7 @@ main.show-menu { display: block; height: auto; max-width: min(1160px, 100%); }
 }
 #menu-title span { color: #873f4f; }
 .menu-form { display: grid; gap: clamp(12px, 2.4vh, 23px); }
-.menu-profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(98px, .42fr); gap: 10px; }
+.menu-profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(108px, .42fr); gap: 10px; }
 .menu-field { display: grid; gap: 5px; min-width: 0; }
 .menu-field :is(input, select) {
   min-width: 0;
@@ -609,6 +609,7 @@ html.low-motion .card:not(:disabled):is(:hover, :focus-visible) { transform: non
   .menu-panel { padding: 13px; }
   .menu-form { gap: 10px; }
   .menu-settings { gap: 5px 8px; font-size: .8rem; }
+  #main-menu .wizard-actions button { padding-inline: 7px; font-size: .82rem; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .main-menu { min-height: calc(100svh - 17px); grid-template-columns: minmax(0, .7fr) minmax(295px, 1fr); }
