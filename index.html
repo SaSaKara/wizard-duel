@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wizard Duel</title>
+<link rel="icon" type="image/png" href="assets/effects/spark.png">
+<link rel="stylesheet" href="style.css">
+<script src="online/config.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="roster.js" defer></script>
+<script src="scene.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<main id="app" class="show-menu">
+<header id="match-header" hidden><h1>Wizard Duel</h1><div class="header-actions"><button id="online" type="button">Arkadaşla oyna</button><button id="sound-toggle" type="button" aria-pressed="false">Ses açık</button><button id="wizard-menu" type="button" hidden>Ana menü</button><button id="restart" hidden type="button">Yeniden başla</button></div></header>
+<section id="main-menu" class="main-menu" aria-labelledby="menu-title">
+  <div class="menu-cover" aria-hidden="true"><img src="assets/arena/menu-poster.png" alt="" width="760" height="920"></div>
+  <div class="menu-panel">
+    <h1 id="menu-title">Wizard <span>Duel</span></h1>
+    <form id="wizard-picker" class="menu-form">
+      <label class="menu-field" for="player-alias"><strong>Oyuncu adı</strong>
+        <input id="player-alias" name="player-name" maxlength="20" autocomplete="nickname" placeholder="Büyücü">
+      </label>
+      <fieldset class="menu-roster">
+        <legend>Büyücü</legend>
+        <div id="wizard-options"></div>
+      </fieldset>
+      <fieldset class="menu-settings">
+        <legend>Ayarlar</legend>
+        <div class="volume-field">
+          <label for="menu-volume">Ses seviyesi</label>
+          <output id="volume-value" for="menu-volume"></output>
+          <input id="menu-volume" type="range" min="0" max="100" step="5">
+        </div>
+        <label class="menu-check"><input id="calm-motion" type="checkbox"> Hareketi azalt</label>
+        <label class="menu-check"><input id="remember-settings" type="checkbox"> Bu cihazda hatırla</label>
+      </fieldset>
+      <div class="wizard-actions">
+        <button id="start-match" type="submit">Bilgisayara karşı</button>
+        <button id="menu-online" type="button">Arkadaşla oyna</button>
+        <button id="wizard-cancel" type="button" hidden>Maça dön</button>
+      </div>
+    </form>
+  </div>
+</section>
+<section id="duel-arena" class="arena" hidden aria-label="Düello sahnesi">
+<div class="battlefield">
+<canvas id="scene" width="960" height="480" aria-hidden="true"></canvas>
+<div id="match-result" hidden>
+  <strong id="result-title" role="status"></strong>
+  <button id="rematch" type="button">Rövanş</button>
+</div>
+<div id="played-card" hidden aria-hidden="true"><img alt=""><span><small id="played-owner"></small><strong id="played-name"></strong></span></div>
+<div id="impact" hidden aria-hidden="true"></div>
+<div class="status rival"><div><span class="fighter-id"><strong id="rival-name"></strong><small id="rival-character" class="fighter-name"></small></span><span id="rival-hp"></span></div><progress id="rival-bar" max="20"></progress><span id="rival-trap"></span><small id="rival-condition" class="status-condition" hidden></small></div>
+<div class="status player"><div><span class="fighter-id"><strong id="player-name"></strong><small id="player-character" class="fighter-name"></small></span><span id="player-hp"></span></div><progress id="player-bar" max="20"></progress><span id="player-trap"></span><small id="player-condition" class="status-condition" hidden></small></div>
+</div>
+<section id="match-controls" class="controls" hidden aria-label="Hamleler">
+<div class="turn"><div><strong id="phase"></strong><span id="energy"></span></div><button id="end" type="button">Turu bitir</button></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="deck-info"><span><img src="assets/comic/card-card-back.png" alt=""><b id="deck-count"></b></span><span id="discard-count"></span><span id="hand-count"></span><span id="rival-hand"></span></div>
+<div id="hand" class="hand" aria-label="Elindeki kartlar"></div>
+</section>
+</section>
+<dialog id="lobby" aria-labelledby="lobby-title">
+  <h2 id="lobby-title">Arkadaş düellosu</h2>
+  <p id="room-badge" hidden>Oda kodu <strong id="room-code-text"></strong></p>
+  <button id="room-create" type="button">Oda oluştur</button>
+  <form id="room-join">
+    <label for="room-input">Oda kodu</label>
+    <input id="room-input" maxlength="6" autocomplete="off" spellcheck="false" required>
+    <button type="submit">Katıl</button>
+  </form>
+  <p id="lobby-status" role="status"></p>
+  <button id="room-reconnect" type="button" disabled>Yeniden bağlan</button>
+  <button id="room-leave" type="button" disabled>Odadan çık</button>
+  <button id="lobby-close" type="button">Kapat</button>
+</dialog>
+</main>
+</body>
+</html>
