@@ -1,6 +1,6 @@
 # Wizard Duel
 
-Ana menüyü açmak için `index.html` dosyasını tarayıcıda aç. Oyuncu adını gir, bir büyücü seç veya **Rastgele** seçeneğini kullan. Menüden ses seviyesini ayarlayabilir, hareketi azaltabilir ve tercihlerini bu cihazda saklayabilirsin. Oda maçlarında ad ve büyücü seçimi odaya girerken kaydedilir. İki oyuncu da aynı büyücüyü seçebilir.
+Ana menüyü açmak için `index.html` dosyasını tarayıcıda aç. Oyun İngilizce açılır. Ana menüdeki **Language** alanından **Türkçe**yi seçebilirsin. Oyuncu adını gir, bir büyücü seç veya **Random / Rastgele** seçeneğini kullan. Menüden ses seviyesini ayarlayabilir, hareketi azaltabilir ve tercihlerini bu cihazda saklayabilirsin. Oda maçlarında ad ve büyücü seçimi odaya girerken kaydedilir. İki oyuncu da aynı büyücüyü seçebilir.
 
 ## Yerel oda testi
 
@@ -10,7 +10,7 @@ Node.js ve npm ile proje kökünde şu komutu çalıştır.
 npx wrangler dev --config online/wrangler.jsonc --ip 127.0.0.1 --port 8787
 ```
 
-Oyunu iki tarayıcı sekmesinde aç. Birinde **Arkadaşla oyna → Oda oluştur**, diğerinde **Arkadaşla oyna → Katıl** ile altı karakterli kodu kullan. Maç sonunda iki oyuncu da rövanşı seçerse yeni düello başlar.
+Oyunu iki tarayıcı sekmesinde aç. İngilizce arayüzde birinde **Play a Friend → Create Room**, diğerinde **Play a Friend → Join** ile altı karakterli kodu kullan. Türkçe arayüzde aynı düğmeler **Arkadaşla oyna**, **Oda oluştur** ve **Katıl** adlarıyla görünür. Maç sonunda iki oyuncu da rövanşı seçerse yeni düello başlar.
 
 ## GitHub Pages ve Cloudflare
 

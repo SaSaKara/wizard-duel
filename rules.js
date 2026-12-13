@@ -2,24 +2,22 @@
 
 globalThis.WizardRules = (() => {
   const spells = {
-    spark: { name: "Postayla Tokat", kind: "trick", cost: 1, sound: "set", description: "Rakibin en eski kartını zarfla. Oynarsa önce 3 hasar alır." },
-    flicker: { name: "Çizmede Peynir", kind: "trick", cost: 1, sound: "flicker", description: "Rakip sonraki tura −1 enerjiyle başlar." },
-    comet: { name: "İki Salyangoz", kind: "trick", cost: 2, sound: "set", description: "İkinizin de sonraki turunda en fazla birer kart." },
-    seal: { name: "Olduğun Yere Işınlan", kind: "trap", cost: 1, trigger: "attack", sound: "trap", description: "İlk saldırının 2 hasarından sıyrıl." },
-    mirror: { name: "Hüzünlü Tuba", kind: "trap", cost: 1, trigger: "end", sound: "tuba", description: "Rakip tur sonunda kalan enerjisi kadar hasar alır. En çok 3." },
-    polish: { name: "Kiralık Alkış", kind: "trick", cost: 1, sound: "set", description: "Son attığın Hile/Saldırıyı geri al. Alkış hariç." },
-    soup: { name: "Kâsesiz Çorba", kind: "trick", cost: 2, sound: "set", description: "En yeni diğer kartını destenin altına koy. +5 can." },
-    cat: { name: "Kütüphane Kedisi", kind: "trick", cost: 1, sound: "draw", description: "Diğer el kartlarını destenin altına koy. O kadar kart çek." },
-    loan: { name: "Yarının Pilini Çal", kind: "trick", cost: 0, sound: "set", description: "Şimdi +1 enerji, sonraki tur −1." },
-    carbon: { name: "Karbon Kopya", kind: "trap", cost: 1, trigger: "trick", sound: "draw", description: "Rakibin ilk Hilesini eline kopyala. Elin doluysa bekle." },
-    receipt: { name: "Tuzak İade Fişi", kind: "trick", cost: 1, sound: "draw", description: "Rakibin tuzağını kapalı olarak destesinin altına koy." },
-    exam: { name: "Habersiz Yoklama", kind: "attack", cost: 2, sound: "hit", description: "Rakibin elindeki kart sayısı kadar hasar ver." },
-    goose: { name: "Kapkaççı Kaz", kind: "attack", cost: 2, sound: "hit", description: "3 hasar. İsabet ederse rakibin en yeni kartı destesinin altına." },
-    flip: { name: "Masa Devrildi", kind: "attack", cost: 2, sound: "comet", description: "3 hasar. Kendi tuzağını da harcarsan 5." }
+    spark: { kind: "trick", cost: 1, sound: "set" },
+    flicker: { kind: "trick", cost: 1, sound: "flicker" },
+    comet: { kind: "trick", cost: 2, sound: "set" },
+    seal: { kind: "trap", cost: 1, trigger: "attack", sound: "trap" },
+    mirror: { kind: "trap", cost: 1, trigger: "end", sound: "tuba" },
+    polish: { kind: "trick", cost: 1, sound: "set" },
+    soup: { kind: "trick", cost: 2, sound: "set" },
+    cat: { kind: "trick", cost: 1, sound: "draw" },
+    loan: { kind: "trick", cost: 0, sound: "set" },
+    carbon: { kind: "trap", cost: 1, trigger: "trick", sound: "draw" },
+    receipt: { kind: "trick", cost: 1, sound: "draw" },
+    exam: { kind: "attack", cost: 2, sound: "hit" },
+    goose: { kind: "attack", cost: 2, sound: "hit" },
+    flip: { kind: "attack", cost: 2, sound: "comet" }
   };
-  const spellTypes = { trick: "Hile", trap: "Tuzak", attack: "Saldırı" };
   for (const [key, spell] of Object.entries(spells)) {
-    spell.type = spellTypes[spell.kind];
     spell.art = "assets/comic/prank-" + key + ".png";
   }
 

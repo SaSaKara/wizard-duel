@@ -553,8 +553,9 @@ main.show-menu { display: block; height: auto; max-width: min(1160px, 100%); }
 }
 #menu-title span { color: #873f4f; }
 .menu-form { display: grid; gap: clamp(12px, 2.4vh, 23px); }
-.menu-field { display: grid; gap: 5px; }
-.menu-field input {
+.menu-profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(98px, .42fr); gap: 10px; }
+.menu-field { display: grid; gap: 5px; min-width: 0; }
+.menu-field :is(input, select) {
   min-width: 0;
   width: 100%;
   padding: 8px 12px;
@@ -611,13 +612,13 @@ html.low-motion .card:not(:disabled):is(:hover, :focus-visible) { transform: non
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .main-menu { min-height: calc(100svh - 17px); grid-template-columns: minmax(0, .7fr) minmax(295px, 1fr); }
-  .menu-panel { padding: 9px 13px; }
+  .menu-panel { padding: clamp(6px, 2.2svh, 9px) 13px; }
   #menu-title { margin-bottom: 8px; font-size: clamp(1.65rem, 7.5svh, 2.45rem); }
   .menu-form { gap: 5px; font-size: .77rem; }
   .menu-form legend, .menu-field { margin-bottom: 0; }
   .menu-field { gap: 2px; }
-  .menu-field input { padding: 3px 6px; }
-  #main-menu .wizard-portrait { height: 38px; }
+  .menu-field :is(input, select) { padding: 3px 6px; }
+  #main-menu .wizard-portrait { height: clamp(34px, 10svh, 38px); }
   .menu-settings { font-size: .72rem; }
   #main-menu .wizard-actions button { padding: 3px 6px; font-size: .72rem; }
   .fighter-id .fighter-name { display: none; }

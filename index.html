@@ -1,82 +1,93 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wizard Duel</title>
 <link rel="icon" type="image/png" href="assets/effects/spark.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=languages">
 <script src="online/config.js" defer></script>
-<script src="rules.js" defer></script>
-<script src="roster.js" defer></script>
+<script src="rules.js?v=languages" defer></script>
+<script src="roster.js?v=languages" defer></script>
 <script src="scene.js" defer></script>
-<script src="game.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="game.js?v=languages" defer></script>
 </head>
 <body>
 <main id="app" class="show-menu">
-<header id="match-header" hidden><h1>Wizard Duel</h1><div class="header-actions"><button id="online" type="button">Arkadaşla oyna</button><button id="sound-toggle" type="button" aria-pressed="false">Ses açık</button><button id="wizard-menu" type="button" hidden>Ana menü</button><button id="restart" hidden type="button">Yeniden başla</button></div></header>
+<header id="match-header" hidden><h1>Wizard Duel</h1><div class="header-actions"><button id="online" type="button" data-i18n="playFriend">Play a Friend</button><button id="sound-toggle" type="button" aria-pressed="false" data-i18n="soundOn">Sound On</button><button id="wizard-menu" type="button" hidden data-i18n="mainMenu">Main Menu</button><button id="restart" hidden type="button" data-i18n="restart">Restart</button></div></header>
 <section id="main-menu" class="main-menu" aria-labelledby="menu-title">
   <div class="menu-cover" aria-hidden="true"><img src="assets/arena/menu-poster.png" alt="" width="760" height="920"></div>
   <div class="menu-panel">
     <h1 id="menu-title">Wizard <span>Duel</span></h1>
     <form id="wizard-picker" class="menu-form">
-      <label class="menu-field" for="player-alias"><strong>Oyuncu adı</strong>
-        <input id="player-alias" name="player-name" maxlength="20" autocomplete="nickname" placeholder="Büyücü">
-      </label>
+      <div class="menu-profile">
+        <label class="menu-field" for="player-alias">
+          <strong data-i18n="playerName">Player Name</strong>
+          <input id="player-alias" name="player-name" maxlength="20" autocomplete="nickname" placeholder="Wizard" data-i18n-placeholder="wizard">
+        </label>
+        <label class="menu-field" for="language">
+          <strong data-i18n="language">Language</strong>
+          <select id="language" name="language">
+            <option value="en" lang="en">English</option>
+            <option value="tr" lang="tr">Türkçe</option>
+          </select>
+        </label>
+      </div>
       <fieldset class="menu-roster">
-        <legend>Büyücü</legend>
+        <legend data-i18n="wizard">Wizard</legend>
         <div id="wizard-options"></div>
       </fieldset>
       <fieldset class="menu-settings">
-        <legend>Ayarlar</legend>
+        <legend data-i18n="settings">Settings</legend>
         <div class="volume-field">
-          <label for="menu-volume">Ses seviyesi</label>
+          <label for="menu-volume" data-i18n="volume">Volume</label>
           <output id="volume-value" for="menu-volume"></output>
           <input id="menu-volume" type="range" min="0" max="100" step="5">
         </div>
-        <label class="menu-check"><input id="calm-motion" type="checkbox"> Hareketi azalt</label>
-        <label class="menu-check"><input id="remember-settings" type="checkbox"> Bu cihazda hatırla</label>
+        <label class="menu-check"><input id="calm-motion" type="checkbox"> <span data-i18n="reduceMotion">Reduce Motion</span></label>
+        <label class="menu-check"><input id="remember-settings" type="checkbox"> <span data-i18n="remember">Remember Settings</span></label>
       </fieldset>
       <div class="wizard-actions">
-        <button id="start-match" type="submit">Bilgisayara karşı</button>
-        <button id="menu-online" type="button">Arkadaşla oyna</button>
-        <button id="wizard-cancel" type="button" hidden>Maça dön</button>
+        <button id="start-match" type="submit" data-i18n="playComputer">Play the Computer</button>
+        <button id="menu-online" type="button" data-i18n="playFriend">Play a Friend</button>
+        <button id="wizard-cancel" type="button" hidden data-i18n="resume">Resume Match</button>
       </div>
     </form>
   </div>
 </section>
-<section id="duel-arena" class="arena" hidden aria-label="Düello sahnesi">
+<section id="duel-arena" class="arena" hidden aria-label="Duel Arena" data-i18n-label="arena">
 <div class="battlefield">
 <canvas id="scene" width="960" height="480" aria-hidden="true"></canvas>
 <div id="match-result" hidden>
   <strong id="result-title" role="status"></strong>
-  <button id="rematch" type="button">Rövanş</button>
+  <button id="rematch" type="button" data-i18n="rematch">Rematch</button>
 </div>
 <div id="played-card" hidden aria-hidden="true"><img alt=""><span><small id="played-owner"></small><strong id="played-name"></strong></span></div>
 <div id="impact" hidden aria-hidden="true"></div>
 <div class="status rival"><div><span class="fighter-id"><strong id="rival-name"></strong><small id="rival-character" class="fighter-name"></small></span><span id="rival-hp"></span></div><progress id="rival-bar" max="20"></progress><span id="rival-trap"></span><small id="rival-condition" class="status-condition" hidden></small></div>
 <div class="status player"><div><span class="fighter-id"><strong id="player-name"></strong><small id="player-character" class="fighter-name"></small></span><span id="player-hp"></span></div><progress id="player-bar" max="20"></progress><span id="player-trap"></span><small id="player-condition" class="status-condition" hidden></small></div>
 </div>
-<section id="match-controls" class="controls" hidden aria-label="Hamleler">
-<div class="turn"><div><strong id="phase"></strong><span id="energy"></span></div><button id="end" type="button">Turu bitir</button></div>
+<section id="match-controls" class="controls" hidden aria-label="Match Controls" data-i18n-label="controls">
+<div class="turn"><div><strong id="phase"></strong><span id="energy"></span></div><button id="end" type="button" data-i18n="endTurn">End Turn</button></div>
 <p id="message" role="status" aria-live="polite"></p>
 <div class="deck-info"><span><img src="assets/comic/card-card-back.png" alt=""><b id="deck-count"></b></span><span id="discard-count"></span><span id="hand-count"></span><span id="rival-hand"></span></div>
-<div id="hand" class="hand" aria-label="Elindeki kartlar"></div>
+<div id="hand" class="hand" aria-label="Your Cards" data-i18n-label="yourHand"></div>
 </section>
 </section>
 <dialog id="lobby" aria-labelledby="lobby-title">
-  <h2 id="lobby-title">Arkadaş düellosu</h2>
-  <p id="room-badge" hidden>Oda kodu <strong id="room-code-text"></strong></p>
-  <button id="room-create" type="button">Oda oluştur</button>
+  <h2 id="lobby-title" data-i18n="friendDuel">Duel a Friend</h2>
+  <p id="room-badge" hidden><span data-i18n="roomCode">Room Code</span> <strong id="room-code-text"></strong></p>
+  <button id="room-create" type="button" data-i18n="createRoom">Create Room</button>
   <form id="room-join">
-    <label for="room-input">Oda kodu</label>
+    <label for="room-input" data-i18n="roomCode">Room Code</label>
     <input id="room-input" maxlength="6" autocomplete="off" spellcheck="false" required>
-    <button type="submit">Katıl</button>
+    <button type="submit" data-i18n="joinRoom">Join</button>
   </form>
   <p id="lobby-status" role="status"></p>
-  <button id="room-reconnect" type="button" disabled>Yeniden bağlan</button>
-  <button id="room-leave" type="button" disabled>Odadan çık</button>
-  <button id="lobby-close" type="button">Kapat</button>
+  <button id="room-reconnect" type="button" disabled data-i18n="reconnect">Reconnect</button>
+  <button id="room-leave" type="button" disabled data-i18n="leaveRoom">Leave Room</button>
+  <button id="lobby-close" type="button" data-i18n="close">Close</button>
 </dialog>
 </main>
 </body>
